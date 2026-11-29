@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Терминал LIVE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Терминал">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" id="icon" href="">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--panel:#07090b;--line:#15191d;--tx:#d5dde2;--mute:#5d6a73;--up:#00e676;--dn:#ff3b4e;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:#000}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--tx);font:14px/1.4 'JetBrains Mono',ui-monospace,Menlo,monospace;overflow-x:hidden}
+.tape{border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;background:var(--panel);height:34px;display:flex;align-items:center}
+.track{display:inline-block;animation:slide 70s linear infinite;padding-left:100%}
+@keyframes slide{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none;padding-left:12px}}
+.tk{margin-right:34px}.tk b{font-weight:600;color:var(--tx)}
+.up{color:var(--up)}.dn{color:var(--dn)}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.04em}
+.live{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.dot.on{background:var(--up);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.gear{font:inherit;font-size:12px;background:none;border:1px solid var(--line);color:var(--tx);border-radius:6px;padding:4px 10px;cursor:pointer}
+.big{margin:8px 16px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:14px}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bs{font-size:18px;font-weight:800}.bn{color:var(--mute);font-size:12px}
+.bp{font-size:34px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bc{font-size:15px;font-weight:600}
+#big{width:100%;height:260px;display:block;margin-top:10px}
+.tabs{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+.tabs button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:#000;background:var(--up);border-color:var(--up);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:6px 16px 20px}
+.t{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 12px;cursor:pointer}
+.t.sel{border-color:var(--up);box-shadow:0 0 0 1px var(--up) inset}
+.t .r{display:flex;justify-content:space-between;align-items:baseline}
+.t .s{font-weight:800}.t .n{color:var(--mute);font-size:11px}
+.t .p{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.t canvas{width:100%;height:54px;display:block;margin-top:6px}
+.tf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.tf button{font:inherit;font-size:13px;background:none;border:1px solid var(--line);color:var(--mute);border-radius:6px;padding:7px 12px;cursor:pointer;min-width:58px}.tf button.on{color:#000;background:var(--up);border-color:var(--up);font-weight:800}.tf span{color:var(--mute);font-size:12px;margin-left:6px}
+@media (min-width:900px){#big{height:380px}.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+.msg{margin:0 16px 8px;color:#ffb74d;font-size:12px}
+.foot{padding:0 16px 30px;color:var(--mute);font-size:11px}
+</style>
+</head>
+<body>
+<div class="tape"><div class="track" id="track"></div></div>
+<header><h1>▮ ТЕРМИНАЛ</h1><div class="live"><span class="dot" id="dot"></span><span id="st">подключение…</span><button class="gear" id="gear">⚙ ключ акций</button></div></header>
+<div class="msg" id="msg"></div>
+<section class="big"><div class="tf" id="tf"></div><div class="bh"><div><div class="bs" id="bs"></div><div class="bn" id="bn"></div></div><div style="text-align:right"><div class="bp" id="bp"></div><div class="bc" id="bc"></div></div></div><canvas id="big"></canvas></section>
+<div class="tabs" id="tabs"></div>
+<div class="grid" id="grid"></div>
+<div class="foot">Крипто и золото (PAXG) — поток Binance в реальном времени. Акции, ETF и индексы — Yahoo Finance (ключ не нужен), обновление каждые 15 секунд; Finnhub с ключом — запасной источник. Одна свеча = выбранный интервал (1 мин … месяц). Серебро, нефть и индексы показаны через ETF (SLV, USO, SPY, QQQ, DIA). Не является инвестиционной рекомендацией.</div>
+<script>
+var D=[['BTC','Bitcoin','c','b','btcusdt'],['ETH','Ethereum','c','b','ethusdt'],['SOL','Solana','c','b','solusdt'],['BNB','BNB','c','b','bnbusdt'],['XRP','XRP','c','b','xrpusdt'],['DOGE','Dogecoin','c','b','dogeusdt'],
+['NVDA','NVIDIA','s','f','NVDA'],['AAPL','Apple','s','f','AAPL'],['TSLA','Tesla','s','f','TSLA'],['MSFT','Microsoft','s','f','MSFT'],['AMZN','Amazon','s','f','AMZN'],['META','Meta','s','f','META'],
+['XAU','Золото (PAXG)','m','b','paxgusdt'],['XAG','Серебро (SLV)','m','f','SLV'],['OIL','Нефть (USO)','m','f','USO'],
+['SPX','S&P 500 (SPY)','i','f','SPY'],['NDX','Nasdaq 100 (QQQ)','i','f','QQQ'],['DJI','Dow Jones (DIA)','i','f','DIA']];
+var G=[['all','Все'],['c','Крипто'],['s','Акции'],['m','Золото и сырьё'],['i','Индексы']],cur='all',sel='BTC',N=44,KEY='',tf='1m',tfv=0;
+/* таймфреймы: id, подпись, длина свечи, Binance(интервал, лимит, склейка), Yahoo(интервал, период, склейка) */
+var TF=[['1m','1 мин','1 минута',6e4,['1m',N,0],['1m','1d',0]],
+['10m','10 мин','10 минут',6e5,['1m',N*10,6e5],['1m','5d',6e5]],
+['30m','30 мин','30 минут',18e5,['30m',N,0],['30m','1mo',0]],
+['1h','Час','1 час',36e5,['1h',N,0],['60m','3mo',0]],
+['1d','День','1 день',864e5,['1d',N,0],['1d','1y',0]],
+['1M','Месяц','1 месяц',0,['1M',N,0],['1mo','10y',0]]];
+function TFo(){return TF.find(function(x){return x[0]==tf})}
+try{KEY=localStorage.getItem('fhkey')||'';var s=localStorage.getItem('tf');if(s&&TF.some(function(x){return x[0]==s}))tf=s}catch(e){}
+var A=D.map(function(d){return{s:d[0],n:d[1],g:d[2],src:d[3],id:d[4],p:null,pct:null,dir:1,cs:[],err:0}}),M={};A.forEach(function(a){if(a.src=='b')M[a.id]=a});
+function f(p){if(p==null)return'—';return p>=1000?p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):p<1?p.toFixed(4):p.toFixed(2)}
+function sg(x){return(x>=0?'+':'')+x.toFixed(2)+'%'}
+function pc(a){return a.pct==null?0:a.pct}
+function msg(t){document.getElementById('msg').textContent=t||''}
+function setSt(on,t){document.getElementById('dot').className='dot'+(on?' on':'');document.getElementById('st').textContent=t}
+function agg(cs,ms){var o=[],b=null;cs.forEach(function(q){var k=Math.floor(q.t/ms)*ms;if(b&&b.t==k){b.h=Math.max(b.h,q.h);b.l=Math.min(b.l,q.l);b.c=q.c}else{b={t:k,o:q.o,h:q.h,l:q.l,c:q.c};o.push(b)}});return o}
+function fin(cs,ms){if(ms)cs=agg(cs,ms);return cs.slice(-N)}
+function same(t,now){var T=TFo();if(tf=='1M'){var a=new Date(t),b=new Date(now);return a.getUTCFullYear()==b.getUTCFullYear()&&a.getUTCMonth()==b.getUTCMonth()}return now>=t&&now-t<T[3]}
+function bstart(now){var T=TFo();if(tf=='1M'){var d=new Date(now);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)}return Math.floor(now/T[3])*T[3]}
+function tick(a,p){var l=a.cs[a.cs.length-1],now=Date.now();if(!l){a.cs.push({t:bstart(now),o:p,h:p,l:p,c:p});return}if(same(l.t,now)){l.h=Math.max(l.h,p);l.l=Math.min(l.l,p);l.c=p}else{a.cs.push({t:bstart(now),o:l.c,h:Math.max(l.c,p),l:Math.min(l.c,p),c:p});if(a.cs.length>N)a.cs.shift()}}
+function setP(a,p){if(a.p!=null&&p!=a.p)a.dir=p>=a.p?1:-1;a.p=p;tick(a,p)}
+function draw(cv,cs,big){var dp=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;cv.width=w*dp;cv.height=h*dp;var x=cv.getContext('2d');x.scale(dp,dp);if(!cs.length)return;
+var mx=-1e18,mn=1e18;cs.forEach(function(q){mx=Math.max(mx,q.h);mn=Math.min(mn,q.l)});var pad=(mx-mn)*.1||mx*.001||1;mx+=pad;mn-=pad;var R=big?64:0,W=w-R,Y=function(v){return(mx-v)/(mx-mn)*(h-4)+2};
+if(big){x.strokeStyle='#14181c';x.fillStyle='#5d6a73';x.font='11px JetBrains Mono,monospace';x.lineWidth=1;for(var i=0;i<=4;i++){var yy=2+i*(h-4)/4;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke();x.fillText(f(mx-(mx-mn)*i/4),W+6,yy+4)}}
+var cw=W/N,bw=Math.max(2,cw*.62),off=(N-cs.length)*cw;cs.forEach(function(q,i){var up=q.c>=q.o,col=up?'#00e676':'#ff3b4e',cx=off+i*cw+cw/2;x.strokeStyle=col;x.fillStyle=col;x.lineWidth=1;x.beginPath();x.moveTo(cx,Y(q.h));x.lineTo(cx,Y(q.l));x.stroke();x.fillRect(cx-bw/2,Y(Math.max(q.o,q.c)),bw,Math.max(1.5,Math.abs(Y(q.o)-Y(q.c))))});
+if(big){var l=cs[cs.length-1],yy=Y(l.c),col=l.c>=l.o?'#00e676':'#ff3b4e';x.setLineDash([4,4]);x.strokeStyle=col;x.beginPath();x.moveTo(0,yy);x.lineTo(W,yy);x.stroke();x.setLineDash([]);x.fillStyle=col;x.fillRect(W,yy-9,R,18);x.fillStyle='#000';x.fillText(f(l.c),W+4,yy+4)}}
+function buildTf(){document.getElementById('tf').innerHTML=TF.map(function(t){return'<button data-tf="'+t[0]+'" class="'+(tf==t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'<span>1 свеча = '+TFo()[2]+'</span>'}
+function build(){buildTf();document.getElementById('tabs').innerHTML=G.map(function(g){return'<button data-g="'+g[0]+'" class="'+(cur==g[0]?'on':'')+'">'+g[1]+'</button>'}).join('');
+document.getElementById('grid').innerHTML=A.filter(function(a){return cur=='all'||a.g==cur}).map(function(a){return'<div class="t'+(a.s==sel?' sel':'')+'" data-s="'+a.s+'"><div class="r"><span class="s">'+a.s+'</span><span data-c="'+a.s+'"></span></div><div class="n">'+a.n+'</div><div class="p" data-p="'+a.s+'"></div><canvas data-k="'+a.s+'"></canvas></div>'}).join('');upd()}
+function upd(){A.forEach(function(a){var e=document.querySelector('[data-p="'+a.s+'"]');if(!e)return;var c=pc(a);e.textContent=f(a.p);e.className='p '+(a.dir>=0?'up':'dn');var ce=document.querySelector('[data-c="'+a.s+'"]');ce.textContent=a.p==null?(a.err?'нет данных':'загрузка…'):(c>=0?'▲ ':'▼ ')+sg(c);ce.className=c>=0?'up':'dn';draw(document.querySelector('[data-k="'+a.s+'"]'),a.cs,0)});
+var b=A.find(function(a){return a.s==sel}),c=pc(b);document.getElementById('bs').textContent=b.s;document.getElementById('bn').textContent=b.n;var p=document.getElementById('bp');p.textContent=f(b.p);p.className='bp '+(b.dir>=0?'up':'dn');var bc=document.getElementById('bc');bc.textContent=b.p==null?'':(c>=0?'▲ ':'▼ ')+sg(c);bc.className='bc '+(c>=0?'up':'dn');draw(document.getElementById('big'),b.cs,1)}
+function tape(){document.getElementById('track').innerHTML=A.filter(function(a){return a.p!=null}).map(function(a){var c=pc(a);return'<span class="tk"><b>'+a.s+'</b> '+f(a.p)+' <span class="'+(c>=0?'up':'dn')+'">'+(c>=0?'▲':'▼')+Math.abs(c).toFixed(2)+'%</span></span>'}).join('')}
+/* Binance */
+var ws,bl=A.filter(function(a){return a.src=='b'});
+function loadHist(){var v=tfv,T=TFo();return Promise.all(bl.map(function(a){return fetch('https://api.binance.com/api/v3/klines?symbol='+a.id.toUpperCase()+'&interval='+T[4][0]+'&limit='+Math.min(1000,T[4][1])).then(function(r){return r.json()}).then(function(k){if(v!=tfv||!Array.isArray(k))return;a.cs=fin(k.map(function(q){return{t:q[0],o:+q[1],h:+q[2],l:+q[3],c:+q[4]}}),T[4][2]);var l=a.cs[a.cs.length-1];if(l&&a.p==null)a.p=l.c}).catch(function(){})}))}
+function connect(){var u='wss://stream.binance.com:9443/stream?streams='+bl.map(function(a){return a.id+'@miniTicker'}).join('/');
+try{ws=new WebSocket(u)}catch(e){setSt(0,'нет связи');return}
+ws.onopen=function(){setSt(1,'LIVE · Binance');msg('')};
+ws.onmessage=function(e){var m=JSON.parse(e.data).data,a=M[(m.s||'').toLowerCase()];if(!a)return;a.pct=(+m.c/+m.o-1)*100;setP(a,+m.c)};
+ws.onclose=function(){setSt(0,'переподключение…');setTimeout(connect,3000)};
+ws.onerror=function(){msg('Нет связи с Binance. В некоторых странах он недоступен — тогда включи VPN.')}}
+/* Yahoo Finance (без ключа) + запасной Finnhub */
+var fl=A.filter(function(a){return a.src=='f'});
+function yget(sym,i,r){var u='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval='+i+'&range='+r;return fetch(u).then(function(x){if(!x.ok)throw 0;return x.json()}).catch(function(){return fetch('https://corsproxy.io/?'+encodeURIComponent(u.replace('query1','query2'))).then(function(x){return x.json()})}).then(function(j){var r=j.chart.result[0];if(!r)throw 0;return r})}
+function ycs(r){var t=r.timestamp||[],q=r.indicators.quote[0],o=[];t.forEach(function(s,i){if(q.close[i]!=null&&q.open[i]!=null)o.push({t:s*1000,o:q.open[i],h:q.high[i],l:q.low[i],c:q.close[i]})});return o}
+function yCandles(){var v=tfv,T=TFo();fl.forEach(function(a){yget(a.id,T[5][0],T[5][1]).then(function(r){if(v!=tfv)return;a.cs=fin(ycs(r),T[5][2]);a.err=0;if(a.p==null&&r.meta&&r.meta.regularMarketPrice){a.p=r.meta.regularMarketPrice}}).catch(function(){})})}
+function yQuote(){fl.forEach(function(a){yget(a.id,'1d','5d').then(function(r){var m=r.meta,cl=r.indicators.quote[0].close.filter(function(x){return x!=null}),pv=cl.length>1?cl[cl.length-2]:m.chartPreviousClose,p=m.regularMarketPrice;if(!p)throw 0;a.err=0;a.pct=pv?(p/pv-1)*100:0;setP(a,p)}).catch(function(){fh(a)})})}
+function fh(a){if(!KEY){if(a.p==null)a.err=1;return}fetch('https://finnhub.io/api/v1/quote?symbol='+a.id+'&token='+encodeURIComponent(KEY)).then(function(r){if(r.status==401||r.status==403)throw'key';return r.json()}).then(function(q){if(!q||!q.c)throw 0;a.err=0;a.pct=q.dp;if(!a.cs.length&&tf=='1d')a.cs.push({t:bstart(Date.now()),o:q.o||q.c,h:q.h||q.c,l:q.l||q.c,c:q.c});setP(a,q.c);msg('')}).catch(function(e){if(a.p==null)a.err=1;if(e=='key')msg('Ключ Finnhub не принят. Нажми «ключ акций» и проверь его.')})}
+document.getElementById('gear').onclick=function(){var k=prompt('Запасной источник: ключ Finnhub (finnhub.io/register). Нужен только если Yahoo не отвечает. Пусто — удалить.',KEY);if(k===null)return;KEY=k.trim();try{localStorage.setItem('fhkey',KEY)}catch(e){}yQuote();build()};
+function setTf(t){tf=t;tfv++;try{localStorage.setItem('tf',tf)}catch(e){}A.forEach(function(a){a.cs=[]});build();loadHist().then(upd);yCandles()}
+document.addEventListener('click',function(e){var tb=e.target.closest('[data-tf]'),g=e.target.closest('[data-g]'),t=e.target.closest('[data-s]');if(tb){setTf(tb.dataset.tf)}else if(g){cur=g.dataset.g;build()}else if(t){sel=t.dataset.s;build();window.scrollTo({top:0,behavior:'smooth'})}});
+window.addEventListener('resize',upd);
+build();loadHist().then(function(){upd();tape()});connect();yCandles();yQuote();setInterval(yQuote,15000);setInterval(yCandles,30000);setInterval(upd,500);setInterval(tape,3000);
+try{var c=document.createElement('canvas');c.width=c.height=180;var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,180,180);[[34,'#00e676',70,60],[62,'#ff3b4e',90,50],[90,'#00e676',50,70],[118,'#00e676',34,60],[146,'#ff3b4e',60,50]].forEach(function(b){x.fillStyle=b[1];x.fillRect(b[0],b[2],20,b[3]);x.fillRect(b[0]+9,b[2]-14,2,b[3]+28)});document.getElementById('icon').href=c.toDataURL('image/png')}catch(e){}
+</script>
+</body>
+</html>
